@@ -1,16 +1,20 @@
+import os
 from typing_extensions import Self
 
+from serde import serde
+from typing import ClassVar, Type, Optional
 
-from typing import ClassVar, Type
-
-from marshmallow_dataclass import dataclass
-from marshmallow import Schema
 from pathlib import Path
 from typing import List, Optional
 from kawaii.utils import top_level
+from pydantic import ConfigDict
+from pydantic.dataclasses import dataclass, Field
+
 def packages_folder(arch, config):
+    if os.environ.get("KAWAII_PACKAGES_FOLDER"):
+        return Path(os.environ.get("KAWAII_PACKAGES_FOLDER"))
     path = Path(
-        config.get("install-path") or Path(top_level).joinpath(".kawaii-libs")).joinpath(
+        (config.install_path if hasattr(config, "install_path") else None) or Path(top_level).joinpath(".kawaii-libs")).joinpath(
         arch)
     
     if not path.exists():
@@ -20,28 +24,49 @@ def packages_folder(arch, config):
 
 @dataclass
 class ProjectSource:
-    url: Optional[str]
-    local: Optional[str]
-    checksum: Optional[str]
-    checksum_type: Optional[str]
+    name: str
+    url: str 
+    checksum: Optional[str] = None
+    checksum_type: Optional[str] = None
     
 @dataclass
-class UninitProject:
-    name: str
-    deps: Optional[List[str]]
-    sources: List[ProjectSource]    
-    Schema: ClassVar[Type[Schema]] = Schema
+class Module: 
+    run: str
 
 @dataclass
-class HalfInitedProject(UninitProject):
-    id: Optional[str]
+class AndroidConfig:
+    sdk: Optional[str] = None
+    ndk: Optional[str] = None
+    sdk_root: Optional[str] = None
+    ndk_root: Optional[Path | str] = None
+    sdk_cmake_ver: str = None
+# todo: rename this to UninitedProject
+@dataclass(kw_only=True)
+class UnitializedProject:
+    name: Optional[str] = None
+    deps: Optional[List[str]] = None
+    sources: Optional[dict | List[ProjectSource]] = None
+
+@dataclass(config=ConfigDict(extra='allow'), kw_only=True)  
+class UnitializedRootProject(UnitializedProject):
+    android: Optional[AndroidConfig] = None
+    collections: Optional[List[str]] = None
+    id: Optional[List[str]] = None
+    install_path: Optional[str] = None
+    
+
+@dataclass(kw_only=True)
+class HalfInitedProject(UnitializedProject):
     arch: str
-    category: Optional[str]
-    """ Path to the project's manifest: eg '~/wrap-packages/glib.kawaii' """
     path: Path
+    id: Optional[str] = None
+ 
+    category: Optional[str] = None
+    """ Path to the project's manifest: eg '~/wrap-packages/glib.kawaii' """
+
     """ The dependencies that """
     deps: List[str]
-    Schema: ClassVar[Type[Schema]] = Schema
+    
         
 @dataclass
 class FullyInitedProject(HalfInitedProject):

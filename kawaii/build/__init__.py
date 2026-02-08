@@ -33,7 +33,7 @@ def build_deps(experimental_sources_feature, arch: str, sdk_version, ndk_version
     """Build native libraries required for Waylovely and Portals.\n
     Mostly they are written in C/C++. They'll get installed to the '' folder of the root directory of the Git repository!
     This behavior can be changed by changing the "deps-location" path in kawaii/cache_config.json file."""
-    
+    main_config = get_config()
     main_config["arch"] = arch.split(",")
     android_config = main_config["android"]
     

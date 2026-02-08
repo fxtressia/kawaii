@@ -2,10 +2,10 @@ from os import path
 import click
 from pathlib import Path
 from .build.project import packages_folder
-from .build.utils import get_envvars
+from .build.env import get_envvars
 from .utils import get_host_arch, get_host_os, show_top_level
 import commentjson
-
+@click.option("--arch", default="arm64-v8a", help="The architechture, supports")
 @click.command()
 def vscode_settings(arch):
     settings_path = path.join(show_top_level(), ".vscode", "settings.json")

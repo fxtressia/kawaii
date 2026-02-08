@@ -1,5 +1,8 @@
 #!/bin/bash
+if [ ! -f ./configure ]; then
+    ./autogen.sh
+fi
 
-./configure  --host=${ABI_FULL} --target=${ABI_TRIPLE} --with-sysroot=${PKG_CONFIG_SYSROOT} --prefix=${PREFIX} "$@"
+./configure  --host=${ABI_TRIPLE} --target=${ABI_TRIPLE} --with-sysroot=${PKG_CONFIG_SYSROOT} --prefix=${PREFIX} "$@"
 
-make install
+make install -j$(nproc)
